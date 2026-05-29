@@ -8,7 +8,7 @@ Adafruit_MPU6050 mpu;
 
 const char* ssid = "Wokwi-GUEST";
 const char* password = "";
-const char* mqtt_server = "test.mosquitto.org"; 
+const char* mqtt_server = "broker.hivemq.com"; 
 const char* topico_sensor = "focustrack/alunoX/postura";
 
 WiFiClient espClient;

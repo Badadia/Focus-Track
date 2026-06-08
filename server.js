@@ -13,7 +13,11 @@ const eventoSchema = new mongoose.Schema({
   },
 })
 
-const EventoDistracao = mongoose.model("EventoDistracao", eventoSchema)
+const EventoDistracao = mongoose.model(
+  "EventoDistracao",
+  eventoSchema,
+  "historico_distracoes",
+)
 
 mongoose
   .connect(MONGO_URI)

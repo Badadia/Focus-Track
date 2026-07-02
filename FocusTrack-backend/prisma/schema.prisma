@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --- TABELA DE USUÁRIOS ---
+model Usuario {
+  id            Int            @id @default(autoincrement())
+  nome          String
+  email         String         @unique
+  senha_hash    String
+  data_cadastro DateTime       @default(now())
+  
+  // Relacionamentos (Um usuário tem várias matérias e sessões)
+  materias      Materia[]
+  sessoes       SessaoEstudo[]
+}
+
+// --- TABELA DE MATÉRIAS ---
+model Materia {
+  id          Int            @id @default(autoincrement())
+  usuarioId   Int
+  nome        String
+  cor_tag     String         // Ex: "#8B5CF6" (A cor que seu amigo usou no CSS)
+
+  usuario     Usuario        @relation(fields: [usuarioId], references: [id])
+  sessoes     SessaoEstudo[]
+}
+
+// --- TABELA DA SESSÃO DE ESTUDO (A ponte entre Web e IoT) ---
+model SessaoEstudo {
+  id                Int       @id @default(autoincrement())
+  usuarioId         Int
+  materiaId         Int
+  data_hora_inicio  DateTime  @default(now())
+  data_hora_fim     DateTime? // A interrogação significa que pode ser Nulo (sessão rolando)
+  qtd_alertas       Int       @default(0) // Resumo do que tem no Mongo
+  status            String    @default("EM_ANDAMENTO")
+
+  usuario           Usuario   @relation(fields: [usuarioId], references: [id])
+  materia           Materia   @relation(fields: [materiaId], references: [id])
+}

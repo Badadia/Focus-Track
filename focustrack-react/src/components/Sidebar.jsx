@@ -1,44 +1,67 @@
-import React from 'react';
-import { LayoutDashboard, Timer, BookOpen, History, BrainCircuit } from 'lucide-react';
+import { Link, useLocation } from "react-router-dom"
 
-export default function Sidebar({ currentView, setCurrentView, hardwareConnected }) {
-    const navItems = [
-        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-        { id: 'focus', label: 'Modo Foco', icon: Timer },
-        { id: 'subjects', label: 'Disciplinas', icon: BookOpen },
-        { id: 'history', label: 'Histórico', icon: History },
-    ];
+function Sidebar() {
+  const location = useLocation()
 
-    return (
-        <nav className="sidebar">
-            <div className="logo">
-                <BrainCircuit size={28} />
-                <span>FocusTrack</span>
-            </div>
-            
-            <ul className="nav-links">
-                {navItems.map(item => (
-                    <li 
-                        key={item.id}
-                        className={currentView === item.id ? 'active' : ''}
-                        onClick={() => setCurrentView(item.id)}
-                    >
-                        <item.icon size={20} />
-                        <span>{item.label}</span>
-                    </li>
-                ))}
-            </ul>
-
-            <div className="user-profile">
-                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="User Avatar" />
-                <div className="user-info">
-                    <span className="user-name">João Estudante</span>
-                    <span className="user-status">
-                        <span className={`status-dot ${hardwareConnected ? 'online' : ''}`}></span>
-                        {hardwareConnected ? 'Hardware ON' : 'Desconectado'}
-                    </span>
-                </div>
-            </div>
-        </nav>
-    );
+  return (
+    <aside className="sidebar">
+      <div className="logo">
+        <span>🧠</span> FocusTrack
+      </div>
+      <ul className="nav-links">
+        <li className={location.pathname === "/" ? "active" : ""}>
+          <Link
+            to="/"
+            style={{
+              textDecoration: "none",
+              color: "inherit",
+              display: "flex",
+              gap: "10px",
+              width: "100%",
+            }}
+          >
+            <span>📊</span> Dashboard
+          </Link>
+        </li>
+        <li className={location.pathname === "/foco" ? "active" : ""}>
+          <Link
+            to="/foco"
+            style={{
+              textDecoration: "none",
+              color: "inherit",
+              display: "flex",
+              gap: "10px",
+              width: "100%",
+            }}
+          >
+            <span>⏱️</span> Modo Foco
+          </Link>
+        </li>
+        <li className={location.pathname === "/materias" ? "active" : ""}>
+          <Link
+            to="/materias"
+            style={{
+              textDecoration: "none",
+              color: "inherit",
+              display: "flex",
+              gap: "10px",
+              width: "100%",
+            }}
+          >
+            <span>📚</span> Matérias
+          </Link>
+        </li>
+      </ul>
+      <div className="user-profile">
+        <div className="user-info">
+          <span className="user-name">Aluno Teste</span>
+          <span className="user-status">
+            <div className="status-dot online"></div> Online
+          </span>
+        </div>
+      </div>
+    </aside>
+  )
 }
+
+export default Sidebar

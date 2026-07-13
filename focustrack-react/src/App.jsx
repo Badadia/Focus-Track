@@ -9,7 +9,6 @@ import RoutesApp from "./routes/RoutesApp"
 const socket = io("http://localhost:3000")
 
 function App() {
-  // O Status do Aluno fica aqui no topo, porque o WebSocket precisa estar sempre ouvindo, independente da tela
   const [statusAluno, setStatusAluno] = useState("FOCADO")
 
   useEffect(() => {
@@ -26,7 +25,6 @@ function App() {
       <div className="app-container">
         <Sidebar />
         <main className="main-content">
-          {/* Aqui as páginas vão se alternar! */}
           <RoutesApp statusAluno={statusAluno} />
         </main>
       </div>

@@ -11,9 +11,6 @@ dist-ssr
 # Prisma gerado
 generated/prisma
 
-# Firmware (credenciais hardcoded)
-firmware.cpp
-
 # Logs
 logs
 *.log

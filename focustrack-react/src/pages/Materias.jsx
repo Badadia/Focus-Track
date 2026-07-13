@@ -6,6 +6,7 @@ function Materias() {
     nome: "",
     cor_tag: "#8B5CF6",
   })
+  const [editandoId, setEditandoId] = useState(null)
 
   useEffect(() => {
     fetch("http://localhost:3000/api/materias")
@@ -13,21 +14,51 @@ function Materias() {
       .then((dados) => setMaterias(dados))
   }, [])
 
-  const criarMateria = async (e) => {
+  const salvarMateria = async (e) => {
     e.preventDefault()
     if (!novaMateria.nome) return alert("Digite o nome da matéria!")
+
     try {
-      const res = await fetch("http://localhost:3000/api/materias", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(novaMateria),
-      })
-      const materiaCriada = await res.json()
-      setMaterias([...materias, materiaCriada])
+      if (editandoId) {
+        const res = await fetch(
+          `http://localhost:3000/api/materias/${editandoId}`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(novaMateria),
+          },
+        )
+        const materiaAtualizada = await res.json()
+
+        setMaterias(
+          materias.map((m) => (m.id === editandoId ? materiaAtualizada : m)),
+        )
+        setEditandoId(null)
+      } else {
+        const res = await fetch("http://localhost:3000/api/materias", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(novaMateria),
+        })
+        const materiaCriada = await res.json()
+        setMaterias([...materias, materiaCriada])
+      }
+
       setNovaMateria({ nome: "", cor_tag: "#8B5CF6" })
     } catch (erro) {
       console.error(erro)
     }
+  }
+
+  const iniciarEdicao = (materia) => {
+    setNovaMateria({ nome: materia.nome, cor_tag: materia.cor_tag })
+    setEditandoId(materia.id)
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
+  const cancelarEdicao = () => {
+    setNovaMateria({ nome: "", cor_tag: "#8B5CF6" })
+    setEditandoId(null)
   }
 
   const excluirMateria = async (id) => {
@@ -60,8 +91,8 @@ function Materias() {
           className="glass-card"
           style={{ gridColumn: "span 4", height: "fit-content" }}
         >
-          <h2>Nova Matéria</h2>
-          <form onSubmit={criarMateria} style={{ marginTop: "1.5rem" }}>
+          <h2>{editandoId ? "✏️ Editar Matéria" : "Nova Matéria"}</h2>
+          <form onSubmit={salvarMateria} style={{ marginTop: "1.5rem" }}>
             <div className="form-group">
               <label>Nome da Disciplina</label>
               <input
@@ -81,9 +112,15 @@ function Materias() {
                 onChange={(e) =>
                   setNovaMateria({ ...novaMateria, cor_tag: e.target.value })
                 }
-                style={{ height: "50px", cursor: "pointer", padding: "5px" }}
+                style={{
+                  height: "50px",
+                  cursor: "pointer",
+                  padding: "5px",
+                  width: "100%",
+                }}
               />
             </div>
+
             <button
               type="submit"
               className="btn-primary"
@@ -93,17 +130,36 @@ function Materias() {
                 justifyContent: "center",
               }}
             >
-              <span>➕</span> Adicionar
+              <span>{editandoId ? "💾" : "➕"}</span>{" "}
+              {editandoId ? "Salvar Edição" : "Adicionar"}
             </button>
+
+            {editandoId && (
+              <button
+                type="button"
+                onClick={cancelarEdicao}
+                className="btn-danger"
+                style={{
+                  width: "100%",
+                  marginTop: "0.5rem",
+                  justifyContent: "center",
+                }}
+              >
+                Cancelar
+              </button>
+            )}
           </form>
         </div>
 
         {/* Tabela */}
-        <div className="glass-card" style={{ gridColumn: "span 8" }}>
+        <div
+          className="glass-card"
+          style={{ gridColumn: "span 8", overflow: "hidden" }}
+        >
           <div className="crud-header">
             <h2>Disciplinas Cadastradas</h2>
           </div>
-          <div style={{ overflowX: "auto" }}>
+          <div style={{ overflowX: "auto", width: "100%" }}>
             <table className="data-table">
               <thead>
                 <tr>
@@ -141,13 +197,22 @@ function Materias() {
                         </span>
                       </td>
                       <td>
-                        <button
-                          className="btn-icon delete"
-                          onClick={() => excluirMateria(materia.id)}
-                          title="Excluir"
-                        >
-                          🗑️
-                        </button>
+                        <div className="action-btns">
+                          <button
+                            className="btn-icon edit"
+                            onClick={() => iniciarEdicao(materia)}
+                            title="Editar"
+                          >
+                            ✏️
+                          </button>
+                          <button
+                            className="btn-icon delete"
+                            onClick={() => excluirMateria(materia.id)}
+                            title="Excluir"
+                          >
+                            🗑️
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))

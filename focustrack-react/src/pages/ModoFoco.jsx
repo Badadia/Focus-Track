@@ -6,7 +6,7 @@ const ModoFoco = memo(function ModoFoco({ statusAluno }) {
   const [materiaSelecionada, setMateriaSelecionada] = useState("")
   const [sessaoAtiva, setSessaoAtiva] = useState(false)
   const [tempoSegundos, setTempoSegundos] = useState(0)
-  const [carregando, setCarregando] = useState(true)
+
   const timerRef = useRef(null)
   const fetchedRef = useRef(false)
   const navigate = useNavigate()
@@ -14,12 +14,12 @@ const ModoFoco = memo(function ModoFoco({ statusAluno }) {
   useEffect(() => {
     if (fetchedRef.current) return
     fetchedRef.current = true
+
     fetch("http://localhost:3000/api/materias")
       .then((res) => res.json())
       .then((dados) => {
         setMaterias(dados)
         if (dados.length > 0) setMateriaSelecionada(String(dados[0].id))
-        setCarregando(false)
       })
   }, [])
 
@@ -69,94 +69,88 @@ const ModoFoco = memo(function ModoFoco({ statusAluno }) {
         <p>Inicie sua sessão para ativar os sensores</p>
       </div>
 
-      {carregando ? (
-        <div
+      <div className="focus-container">
+        <select
           style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: "5rem",
+            marginBottom: "2rem",
+            width: "250px",
+            padding: "10px",
+            borderRadius: "8px",
+          }}
+          value={materiaSelecionada}
+          onChange={(e) => setMateriaSelecionada(e.target.value)}
+          disabled={sessaoAtiva || materias.length === 0}
+        >
+          {materias.length === 0 ? (
+            <option value="" disabled>
+              Carregando matérias...
+            </option>
+          ) : (
+            <>
+              <option value="" disabled>
+                -- Selecione a Matéria --
+              </option>
+              {materias.map((m) => (
+                <option key={m.id} value={String(m.id)}>
+                  {m.nome}
+                </option>
+              ))}
+            </>
+          )}
+        </select>
+
+        <div
+          className="timer-circle"
+          style={{
+            borderColor:
+              statusAluno === "DISTRAIDO"
+                ? "#EF4444"
+                : "rgba(139, 92, 246, 0.3)",
           }}
         >
-          <p style={{ color: "var(--text-muted)" }}>
-            Preparando o cronômetro...
-          </p>
+          <div className="time-display">{formatarTempo(tempoSegundos)}</div>
+          <div className="timer-label">
+            {sessaoAtiva ? "Sessão em Andamento" : "Pronto para Estudar"}
+          </div>
         </div>
-      ) : (
-        <div className="focus-container">
-          <select
-            style={{
-              marginBottom: "2rem",
-              width: "250px",
-              padding: "10px",
-              borderRadius: "8px",
-            }}
-            value={materiaSelecionada}
-            onChange={(e) => setMateriaSelecionada(e.target.value)}
-            disabled={sessaoAtiva || materias.length === 0}
-          >
-            <option value="" disabled>
-              -- Selecione a Matéria --
-            </option>
-            {materias.map((m) => (
-              <option key={m.id} value={String(m.id)}>
-                {m.nome}
-              </option>
-            ))}
-          </select>
 
-          <div
-            className="timer-circle"
-            style={{
-              borderColor:
-                statusAluno === "DISTRAIDO"
-                  ? "#EF4444"
-                  : "rgba(139, 92, 246, 0.3)",
-            }}
-          >
-            <div className="time-display">{formatarTempo(tempoSegundos)}</div>
-            <div className="timer-label">
-              {sessaoAtiva ? "Sessão em Andamento" : "Pronto para Estudar"}
-            </div>
-          </div>
-
-          <div className="focus-controls">
-            {!sessaoAtiva ? (
-              <button
-                className="btn-circle"
-                onClick={iniciarSessao}
-                style={{ background: "var(--status-success)", color: "#fff" }}
-              >
-                ▶
-              </button>
-            ) : (
-              <button
-                className="btn-circle"
-                onClick={pararSessao}
-                style={{ background: "var(--status-danger)", color: "#fff" }}
-              >
-                ⏹
-              </button>
-            )}
-          </div>
-
-          {sessaoAtiva && (
-            <div className="live-sensors" style={{ marginTop: "2rem" }}>
-              <div
-                className="live-sensor-badge"
-                style={{
-                  borderColor:
-                    statusAluno === "DISTRAIDO"
-                      ? "#EF4444"
-                      : "var(--border-glass)",
-                }}
-              >
-                <span>{statusAluno === "DISTRAIDO" ? "⚠️" : "✅"}</span>
-                <span>Monitoramento Ativo</span>
-              </div>
-            </div>
+        <div className="focus-controls">
+          {!sessaoAtiva ? (
+            <button
+              className="btn-circle"
+              onClick={iniciarSessao}
+              style={{ background: "var(--status-success)", color: "#fff" }}
+            >
+              ▶
+            </button>
+          ) : (
+            <button
+              className="btn-circle"
+              onClick={pararSessao}
+              style={{ background: "var(--status-danger)", color: "#fff" }}
+            >
+              ⏹
+            </button>
           )}
         </div>
-      )}
+
+        {sessaoAtiva && (
+          <div className="live-sensors" style={{ marginTop: "2rem" }}>
+            <div
+              className="live-sensor-badge"
+              style={{
+                borderColor:
+                  statusAluno === "DISTRAIDO"
+                    ? "#EF4444"
+                    : "var(--border-glass)",
+              }}
+            >
+              <span>{statusAluno === "DISTRAIDO" ? "⚠️" : "✅"}</span>
+              <span>Monitoramento Ativo</span>
+            </div>
+          </div>
+        )}
+      </div>
     </>
   )
 })

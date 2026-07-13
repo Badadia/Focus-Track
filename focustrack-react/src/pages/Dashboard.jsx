@@ -46,13 +46,11 @@ function Dashboard({ statusAluno }) {
       .catch((erro) => console.error("Erro no histórico:", erro))
   }
 
-  // Roda 1 vez ao carregar a página
   useEffect(() => {
     atualizarGrafico()
     atualizarHistorico()
   }, [])
 
-  // Roda sempre que o status do aluno mudar (Para atualizar o gráfico ao vivo)
   useEffect(() => {
     if (statusAluno === "DISTRAIDO") {
       setTimeout(() => atualizarGrafico(), 500)

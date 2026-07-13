@@ -13,7 +13,7 @@ const criarMateria = async (req, res) => {
   try {
     const { nome, cor_tag } = req.body
     const novaMateria = await prisma.materia.create({
-      data: { nome, cor_tag, usuarioId: 1 }, // Usuário 1 fixo para o MVP
+      data: { nome, cor_tag, usuarioId: 1 },
     })
     res.status(201).json(novaMateria)
   } catch (error) {
@@ -33,4 +33,20 @@ const excluirMateria = async (req, res) => {
   }
 }
 
-module.exports = { listarMaterias, criarMateria, excluirMateria }
+const editarMateria = async (req, res) => {
+  try {
+    const idMateria = parseInt(req.params.id)
+    const { nome, cor_tag } = req.body
+
+    const materiaAtualizada = await prisma.materia.update({
+      where: { id: idMateria },
+      data: { nome, cor_tag },
+    })
+
+    res.json(materiaAtualizada)
+  } catch (error) {
+    res.status(500).json({ erro: "Erro ao atualizar matéria" })
+  }
+}
+
+module.exports = { listarMaterias, criarMateria, excluirMateria, editarMateria }

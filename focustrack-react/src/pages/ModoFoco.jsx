@@ -11,11 +11,15 @@ const ModoFoco = memo(function ModoFoco({ statusAluno }) {
   const fetchedRef = useRef(false)
   const navigate = useNavigate()
 
+  const usuario = JSON.parse(localStorage.getItem("usuarioFocusTrack"))
+
   useEffect(() => {
     if (fetchedRef.current) return
     fetchedRef.current = true
 
-    fetch("http://localhost:3000/api/materias")
+    fetch("http://localhost:3000/api/materias", {
+      headers: { "usuario-id": usuario.id },
+    })
       .then((res) => res.json())
       .then((dados) => {
         setMaterias(dados)
@@ -28,7 +32,10 @@ const ModoFoco = memo(function ModoFoco({ statusAluno }) {
     try {
       await fetch("http://localhost:3000/api/sessao/iniciar", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "usuario-id": usuario.id,
+        },
         body: JSON.stringify({ materiaId: parseInt(materiaSelecionada) }),
       })
       setSessaoAtiva(true)
@@ -45,6 +52,7 @@ const ModoFoco = memo(function ModoFoco({ statusAluno }) {
     try {
       await fetch("http://localhost:3000/api/sessao/finalizar", {
         method: "PUT",
+        headers: { "usuario-id": usuario.id },
       })
       setSessaoAtiva(false)
       clearInterval(timerRef.current)
@@ -83,7 +91,7 @@ const ModoFoco = memo(function ModoFoco({ statusAluno }) {
         >
           {materias.length === 0 ? (
             <option value="" disabled>
-              Carregando matérias...
+              Cadastre uma matéria primeiro...
             </option>
           ) : (
             <>

@@ -16,8 +16,12 @@ function Dashboard({ statusAluno }) {
   const [dadosGrafico, setDadosGrafico] = useState(null)
   const [historicoSessoes, setHistoricoSessoes] = useState([])
 
+  const usuario = JSON.parse(localStorage.getItem("usuarioFocusTrack"))
+
   const atualizarGrafico = () => {
-    fetch("http://localhost:3000/api/dashboard")
+    fetch("http://localhost:3000/api/dashboard", {
+      headers: { "usuario-id": usuario.id },
+    })
       .then((res) => res.json())
       .then((dados) => {
         if (dados.labels && dados.labels.length > 0) {
@@ -34,13 +38,17 @@ function Dashboard({ statusAluno }) {
               },
             ],
           })
+        } else {
+          setDadosGrafico(null)
         }
       })
       .catch((erro) => console.error("Erro no gráfico:", erro))
   }
 
   const atualizarHistorico = () => {
-    fetch("http://localhost:3000/api/sessoes")
+    fetch("http://localhost:3000/api/sessoes", {
+      headers: { "usuario-id": usuario.id },
+    })
       .then((res) => res.json())
       .then((dados) => setHistoricoSessoes(dados))
       .catch((erro) => console.error("Erro no histórico:", erro))
@@ -65,7 +73,6 @@ function Dashboard({ statusAluno }) {
       </div>
 
       <div className="dashboard-grid">
-        {/* Status ao Vivo */}
         <div
           className="stat-card glass-card"
           style={{
@@ -94,7 +101,6 @@ function Dashboard({ statusAluno }) {
           </div>
         </div>
 
-        {/* Gráfico */}
         <div
           className="glass-card chart-card"
           style={{ gridColumn: "span 12" }}
@@ -125,7 +131,6 @@ function Dashboard({ statusAluno }) {
           </div>
         </div>
 
-        {/* Histórico */}
         <div
           className="glass-card"
           style={{ gridColumn: "span 12", marginTop: "1.5rem" }}

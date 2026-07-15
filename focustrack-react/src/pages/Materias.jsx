@@ -8,8 +8,12 @@ function Materias() {
   })
   const [editandoId, setEditandoId] = useState(null)
 
+  const usuario = JSON.parse(localStorage.getItem("usuarioFocusTrack"))
+
   useEffect(() => {
-    fetch("http://localhost:3000/api/materias")
+    fetch("http://localhost:3000/api/materias", {
+      headers: { "usuario-id": usuario.id },
+    })
       .then((res) => res.json())
       .then((dados) => setMaterias(dados))
   }, [])
@@ -24,12 +28,14 @@ function Materias() {
           `http://localhost:3000/api/materias/${editandoId}`,
           {
             method: "PUT",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "usuario-id": usuario.id,
+            },
             body: JSON.stringify(novaMateria),
           },
         )
         const materiaAtualizada = await res.json()
-
         setMaterias(
           materias.map((m) => (m.id === editandoId ? materiaAtualizada : m)),
         )
@@ -37,13 +43,15 @@ function Materias() {
       } else {
         const res = await fetch("http://localhost:3000/api/materias", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "usuario-id": usuario.id,
+          },
           body: JSON.stringify(novaMateria),
         })
         const materiaCriada = await res.json()
         setMaterias([...materias, materiaCriada])
       }
-
       setNovaMateria({ nome: "", cor_tag: "#8B5CF6" })
     } catch (erro) {
       console.error(erro)
@@ -66,6 +74,7 @@ function Materias() {
     try {
       const res = await fetch(`http://localhost:3000/api/materias/${id}`, {
         method: "DELETE",
+        headers: { "usuario-id": usuario.id },
       })
       if (res.ok) {
         setMaterias(materias.filter((m) => m.id !== id))
@@ -86,7 +95,6 @@ function Materias() {
       </div>
 
       <div className="dashboard-grid">
-        {/* Formulário */}
         <div
           className="glass-card"
           style={{ gridColumn: "span 4", height: "fit-content" }}
@@ -120,7 +128,6 @@ function Materias() {
                 }}
               />
             </div>
-
             <button
               type="submit"
               className="btn-primary"
@@ -133,7 +140,6 @@ function Materias() {
               <span>{editandoId ? "💾" : "➕"}</span>{" "}
               {editandoId ? "Salvar Edição" : "Adicionar"}
             </button>
-
             {editandoId && (
               <button
                 type="button"
@@ -151,7 +157,6 @@ function Materias() {
           </form>
         </div>
 
-        {/* Tabela */}
         <div
           className="glass-card"
           style={{ gridColumn: "span 8", overflow: "hidden" }}

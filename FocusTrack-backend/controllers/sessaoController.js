@@ -6,9 +6,10 @@ let sessaoAtualId = null
 
 const iniciarSessao = async (req, res) => {
   try {
+    const usuarioId = parseInt(req.headers["usuario-id"])
     const { materiaId } = req.body
     const novaSessao = await prisma.sessaoEstudo.create({
-      data: { usuarioId: 1, materiaId: materiaId, status: "EM_ANDAMENTO" },
+      data: { usuarioId, materiaId, status: "EM_ANDAMENTO" },
     })
 
     sessaoAtualId = novaSessao.id
@@ -53,8 +54,9 @@ const finalizarSessao = async (req, res) => {
 
 const listarSessoes = async (req, res) => {
   try {
+    const usuarioId = parseInt(req.headers["usuario-id"])
     const historico = await prisma.sessaoEstudo.findMany({
-      where: { status: "CONCLUIDA" },
+      where: { usuarioId, status: "CONCLUIDA" },
       include: { materia: true },
       orderBy: { data_hora_fim: "desc" },
     })

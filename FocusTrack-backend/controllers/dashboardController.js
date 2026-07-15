@@ -3,7 +3,9 @@ const EventoDistracao = require("../models/EventoDistracao")
 
 const obterDashboard = async (req, res) => {
   try {
+    const usuarioId = parseInt(req.headers["usuario-id"])
     const sessoes = await prisma.sessaoEstudo.findMany({
+      where: { usuarioId },
       include: { materia: true },
     })
     const distracoes = await EventoDistracao.find()

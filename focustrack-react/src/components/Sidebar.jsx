@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom"
 
-function Sidebar() {
+function Sidebar({ usuario, onLogout }) {
   const location = useLocation()
 
   return (
@@ -54,11 +54,25 @@ function Sidebar() {
       </ul>
       <div className="user-profile">
         <div className="user-info">
-          <span className="user-name">Aluno Teste</span>
+          <span className="user-name">{usuario ? usuario.nome : "Aluno"}</span>
           <span className="user-status">
             <div className="status-dot online"></div> Online
           </span>
         </div>
+        <button
+          onClick={onLogout}
+          style={{
+            marginLeft: "auto",
+            background: "none",
+            border: "none",
+            color: "var(--status-danger)",
+            cursor: "pointer",
+            fontSize: "1.2rem",
+          }}
+          title="Sair"
+        >
+          🚪
+        </button>
       </div>
     </aside>
   )

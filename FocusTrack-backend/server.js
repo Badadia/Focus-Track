@@ -15,6 +15,7 @@ const EventoDistracao = require("./models/EventoDistracao")
 const materiaRoutes = require("./routes/materiaRoutes")
 const sessaoRoutes = require("./routes/sessaoRoutes")
 const dashboardRoutes = require("./routes/dashboardRoutes")
+const authRoutes = require("./routes/authRoutes")
 const { getSessaoAtualId } = require("./controllers/sessaoController")
 
 // Inicialização
@@ -30,13 +31,12 @@ io.on("connection", (socket) => {
   console.log("📱 Frontend (React) conectado ao WebSocket!")
 })
 
-// Usando as Rotas API
 app.use("/api/materias", materiaRoutes)
 app.use("/api/sessao", sessaoRoutes)
 app.use("/api/dashboard", dashboardRoutes)
-app.use("/api/sessoes", sessaoRoutes) // Histórico
+app.use("/api/sessoes", sessaoRoutes)
+app.use("/api/auth", authRoutes)
 
-// --- A ÚNICA REGRA DE NEGÓCIO QUE FICA AQUI ---
 client.on("message", async (topic, message) => {
   const conteudo = message.toString()
 
@@ -46,7 +46,7 @@ client.on("message", async (topic, message) => {
       io.emit("alerta_hardware", { status: "DISTRAIDO" })
 
       try {
-        const idSessao = getSessaoAtualId() // Pega o ID lá do controller!
+        const idSessao = getSessaoAtualId()
         if (idSessao) {
           const novoAlerta = new EventoDistracao({
             id_sessao_sql: idSessao,
@@ -65,7 +65,6 @@ client.on("message", async (topic, message) => {
   }
 })
 
-// Ligar Servidor
 server.listen(3000, () => {
   console.log("🌐 Servidor API (MVC) rodando em http://localhost:3000")
 })

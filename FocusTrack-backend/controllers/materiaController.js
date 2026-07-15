@@ -2,22 +2,24 @@ const prisma = require("../database/prismaConnection")
 
 const listarMaterias = async (req, res) => {
   try {
-    const materias = await prisma.materia.findMany()
+    const usuarioId = parseInt(req.headers["usuario-id"])
+    const materias = await prisma.materia.findMany({ where: { usuarioId } })
     res.json(materias)
   } catch (error) {
-    res.status(500).json({ erro: "Erro ao buscar matérias" })
+    res.status(500).json({ erro: "Erro" })
   }
 }
 
 const criarMateria = async (req, res) => {
   try {
+    const usuarioId = parseInt(req.headers["usuario-id"])
     const { nome, cor_tag } = req.body
     const novaMateria = await prisma.materia.create({
-      data: { nome, cor_tag, usuarioId: 1 },
+      data: { nome, cor_tag, usuarioId },
     })
     res.status(201).json(novaMateria)
   } catch (error) {
-    res.status(500).json({ erro: "Erro ao criar matéria" })
+    res.status(500).json({ erro: "Erro" })
   }
 }
 
